@@ -12,7 +12,7 @@ It's made for anyone who walks, photographs or just likes to notice the evening 
 
 ## Install
 
-**macOS 13 or later**, Apple Silicon or Intel:
+**macOS 13 or later**, Apple Silicon or Intel, in Terminal:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/binaryofbaaj/hikari/main/install.sh | sh
@@ -20,9 +20,15 @@ hikari --city Lisbon      # once, with your own city
 hikari
 ```
 
-**From source:** `git clone https://github.com/binaryofbaaj/hikari && cd hikari && make install`
+**Windows 10 or 11**, in PowerShell or Windows Terminal:
 
-**Uninstall:** `rm ~/.local/bin/hikari && rm -rf ~/.config/hikari`
+```powershell
+irm https://raw.githubusercontent.com/binaryofbaaj/hikari/main/install.ps1 | iex
+```
+
+**From source:** `git clone https://github.com/binaryofbaaj/hikari && cd hikari && make install` (on Windows, with [Swift](https://www.swift.org/install/windows/) installed: `.\build.ps1`)
+
+**Uninstall:** `rm ~/.local/bin/hikari && rm -rf ~/.config/hikari` (on Windows: `Remove-Item -Recurse $env:LOCALAPPDATA\Programs\hikari`)
 
 ## Use
 
@@ -54,4 +60,5 @@ You also get the length of the day, and how much longer or shorter it is than ye
 make            # .build/hikari
 make install    # ~/.local/bin/hikari
 make dist       # universal release package: dist/hikari-macos.tar.gz
+.\build.ps1 -Package   # Windows release package: dist\hikari-windows-x64.zip
 ```

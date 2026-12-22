@@ -143,6 +143,7 @@ private func compose(w: Int, h: Int, place: Place, day: Day, yesterday: Day, now
     """
 
     static func main() {
+        Console.setup()
         Place.app = "hikari"
         var args = Array(CommandLine.arguments.dropFirst())
         if args.contains("--help") || args.contains("-h") { print(usage); return }
@@ -187,7 +188,7 @@ private func compose(w: Int, h: Int, place: Place, day: Day, yesterday: Day, now
         }
 
         let env = ProcessInfo.processInfo.environment
-        let tty = isatty(STDOUT_FILENO) == 1
+        let tty = Console.stdoutIsTTY
         let color = env["NO_COLOR"] == nil && (tty || env["FORCE_COLOR"] != nil)
         var shown = fixedDay ?? now
         func frame(_ w: Int, _ h: Int, live: Bool) -> String {
@@ -196,16 +197,14 @@ private func compose(w: Int, h: Int, place: Place, day: Day, yesterday: Day, now
             let today = cal.isDate(shown, inSameDayAs: now)
             return compose(w: w, h: h, place: place, day: day, yesterday: before, now: now, today: today, live: live).render(color: color)
         }
-        if once || !tty || isatty(STDIN_FILENO) != 1 {
+        if once || !tty || !Console.stdinIsTTY {
             var (w, h) = tty ? terminalSize() : (100, 30)
             if let c = env["COLUMNS"].flatMap(Int.init), let l = env["LINES"].flatMap(Int.init) { (w, h) = (c, l) }
             print(frame(w, h - 1, live: false))
             return
         }
 
-        signal(SIGINT) { _ in quitFlag = 1 }
-        signal(SIGTERM) { _ in quitFlag = 1 }
-        signal(SIGHUP) { _ in quitFlag = 1 }
+        Console.onQuit { _ in quitFlag = 1 }
         let terminal = Terminal()
         terminal.open()
         defer { terminal.close() }
@@ -226,7 +225,7 @@ private func compose(w: Int, h: Int, place: Place, day: Day, yesterday: Day, now
                 write((s != size ? "\u{1b}[2J" : "") + "\u{1b}[H" + frame(s.0, s.1, live: true))
                 size = s; dirty = false; lastDraw = now
             }
-            usleep(60_000)
+            Console.sleep(60_000)
         }
     }
 
